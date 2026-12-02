@@ -31,137 +31,35 @@
         #mobile-menu { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); transform: translateX(-100%); }
         #mobile-menu.active { transform: translateX(0); }
         #art-content {
-    text-align: justify;
-    text-justify: inter-word;
-}
-#delete-btn { display: none; } /* Jalqaba irratti ni dhokata */
-.admin-only { display: none; } /* Waantota admin qofaa hundi ni dhokatu */
+            text-align: justify;
+            text-justify: inter-word;
+        }
+        #delete-btn { display: none; }
+        .admin-only { display: none; }
         input::placeholder { font-size: 12px; opacity: 0.7; }
         .hero-gradient { background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); }
-    </style> 
+    </style>
+
     <!-- Google Search & Browsers Favicon -->
-<link rel="icon" type="image/png" sizes="32x32" href="Logo.PNG">
-<link rel="icon" type="image/png" sizes="16x16" href="Logo.PNG">
-<link rel="shortcut icon" href="Logo.PNG" type="image/png">
-<link rel="apple-touch-icon" href="Logo.PNG">
+    <link rel="icon" type="image/png" sizes="32x32" href="Logo.PNG">
+    <link rel="icon" type="image/png" sizes="16x16" href="Logo.PNG">
+    <link rel="shortcut icon" href="Logo.PNG" type="image/png">
+    <link rel="apple-touch-icon" href="Logo.PNG">
 
-<!-- Manifest Link -->
-<link rel="manifest" href="manifest.json">
+    <!-- Manifest Link -->
+    <link rel="manifest" href="manifest.json">
 
-<!-- Structured Data (Google Search-if schema) -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Deebii Tech & Media Solutions",
-  "url": "https://www.deebiitech.com.et",
-  "logo": "https://www.deebiitech.com.et/Logo.PNG"
-}
-</script>
+    <!-- Structured Data (Google Search Schema) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Deebii Tech & Media Solutions",
+      "url": "https://www.deebiitech.com.et",
+      "logo": "https://www.deebiitech.com.et/Logo.PNG"
+    }
+    </script>
 </head>
-<script>
-    // Koodii Firebase kee isa duraan jiru jala itti dabalama
-    function handlePayment(bookId, price, title, pdfUrl) {
-        let directLink = "";
-        if (pdfUrl.includes("drive.google.com")) {
-            const fileId = pdfUrl.split("/d/")[1].split("/")[0];
-            directLink = `https://drive.google.com/uc?export=download&id=${fileId}`;
-        } else {
-            directLink = pdfUrl;
-        }
-
-        Chapa.configure({
-            public_key: 'CHAPUBK_TEST-xxxxxxxxxxxxxxxx', // Public Key kee as galchi
-            tx_ref: 'tx-deebii-' + Date.now(),
-            amount: price,
-            currency: 'ETB',
-            customer_email: 'customer@gmail.com',
-            customer_first_name: 'Customer',
-            callback_url: 'https://deebiitech.com.et/',
-            customization: {
-                title: title,
-                description: 'Kaffaltii Kitaaba ' + title
-            },
-            callback: function(data) {
-                if (data.status === 'success') {
-                    alert("Kaffaltiin milkaa'eera! Kitaabni keessan amma ni bu'a.");
-                    const link = document.createElement('a');
-                    link.href = directLink;
-                    link.setAttribute('download', title + '.pdf');
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                }
-            }
-        });
-        Chapa.initialize();
-    }
-</script>
-<script src="https://api.chapa.co/v1/inline.js"></script>
-
-<script>
-   // 1. RAGA KITAABAA FIRESTORE IRRAA FIDUU
-const myStoreDb = firebase.firestore();
-
-myStoreDb.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
-    const bookContainer = document.getElementById('book-container');
-    if (!bookContainer) return;
-
-    bookContainer.innerHTML = ""; // Loading balleessuuf
-
-    snapshot.forEach((doc) => {
-        const book = doc.data();
-        // Kaardii Kitaabaa uumuu - 'id' asitti dabalameera
-        bookContainer.innerHTML += `
-            <div id="${doc.id}" class="bg-white p-4 rounded shadow-md border border-gray-100 transition-all duration-500">
-                <img src="${book.imgUrl}" class="w-full h-48 object-cover rounded mb-4">
-                <h3 class="text-lg font-bold">${book.title}</h3>
-                <p class="text-gray-500 text-sm mb-4">${book.desc}</p>
-                <div class="flex justify-between items-center">
-                    <span class="text-red-600 font-bold">${book.price} ETB</span>
-                    <button onclick="handlePayment('${doc.id}', '${book.price}', '${book.title}', '${book.pdfUrl}')" 
-                            class="bg-red-700 text-white px-4 py-2 rounded text-sm uppercase font-black">
-                       Bitadhu
-                    </button>
-                </div>
-            </div>
-        `;
-    });
-});
-
-    // 2. FUNCTION KAFFALTII FI DOWNLOAD
-    function handlePayment(bookId, price, title, pdfUrl) {
-        // Linkii Drive Download-itti jijjiiruu
-        let directLink = "";
-        if (pdfUrl.includes("drive.google.com")) {
-            const fileId = pdfUrl.split("/d/")[1].split("/")[0];
-            directLink = `https://drive.google.com/uc?export=download&id=${fileId}`;
-        } else {
-            directLink = pdfUrl;
-        }
-
-        Chapa.configure({
-            public_key: 'CHAPUBK_TEST-xxxxxxxxxxxxxxxx', // PUBLIC KEY KEE AS GALCHI
-            tx_ref: 'tx-deebii-' + Date.now(),
-            amount: price,
-            currency: 'ETB',
-            customer_email: 'customer@gmail.com',
-            customer_first_name: 'Customer',
-            callback: function(data) {
-                if (data.status === 'success') {
-                    alert("Kaffaltiin milkaa'eera! Kitaabni keessan amma ni bu'a.");
-                    const link = document.createElement('a');
-                    link.href = directLink;
-                    link.setAttribute('download', title + '.pdf');
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                }
-            }
-        });
-        Chapa.initialize();
-    }
-</script>
 <body>
 
     <header class="full-width bbc-red text-white py-4 shadow-lg relative z-[2000]">
@@ -237,8 +135,7 @@ myStoreDb.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot)
             </div>
             <div class="lg:col-span-1 border-l-2 border-gray-50 pl-6">
                 <h3 class="text-red-700 font-black border-b-4 border-red-700 pb-2 mb-8 uppercase text-xs italic tracking-widest">Waan Dubbifaman</h3>
-                <div id="side-news" class="space-y-8">
-                    </div>
+                <div id="side-news" class="space-y-8"></div>
             </div>
         </section>
 
@@ -258,40 +155,38 @@ myStoreDb.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot)
                 <h2 class="text-2xl font-black border-l-8 border-red-700 pl-4 uppercase italic">Tajaajila Keenya</h2>
                 <div class="flex-grow h-px bg-gray-100"></div>
             </div>
-            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                
-</div>
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
         </section>
- <section id="book-store" class="mb-24 bg-gray-900 text-white p-8 md:p-12 rounded-sm shadow-2xl relative overflow-hidden">
-    <div class="absolute top-0 right-0 w-32 h-32 bg-red-700 rotate-45 translate-x-16 -translate-y-16"></div>
-    
-    <div class="flex items-center gap-4 mb-12">
-        <h2 class="text-2xl font-black border-l-8 border-red-700 pl-4 uppercase italic">Kitaabilee Koo</h2>
-        <div class="flex-grow h-px bg-gray-800"></div>
-    </div>
 
-    <div id="book-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-        <p class="text-gray-400 italic">Kitaabileen fe'amaa jiru...</p>
-    </div>
-    <section class="p-4 md:p-8">
-    <h2 class="text-2xl font-bold mb-4 text-white">Hojiiwwan Koo (Portfolio)</h2>
-    <div id="portfolio-container" class="space-y-4">
-        </div>
-</section>
+        <section id="book-store" class="mb-24 bg-gray-900 text-white p-8 md:p-12 rounded-sm shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-red-700 rotate-45 translate-x-16 -translate-y-16"></div>
+            
+            <div class="flex items-center gap-4 mb-12">
+                <h2 class="text-2xl font-black border-l-8 border-red-700 pl-4 uppercase italic">Kitaabilee Koo</h2>
+                <div class="flex-grow h-px bg-gray-800"></div>
+            </div>
 
-<section class="p-4 md:p-8 bg-slate-900/50 rounded-xl mt-6">
-    <h2 class="text-2xl font-bold mb-4 text-white">Appwwan Bilbilaa</h2>
-    <div id="apps-container" class="space-y-4">
-        </div>
-</section>
-</section>
+            <div id="book-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <p class="text-gray-400 italic">Kitaabileen fe'amaa jiru...</p>
+            </div>
+
+            <section class="p-4 md:p-8 mt-8">
+                <h2 class="text-2xl font-bold mb-4 text-white">Hojiiwwan Koo (Portfolio)</h2>
+                <div id="portfolio-container" class="space-y-4"></div>
+            </section>
+
+            <section class="p-4 md:p-8 bg-slate-900/50 rounded-xl mt-6">
+                <h2 class="text-2xl font-bold mb-4 text-white">Appwwan Bilbilaa</h2>
+                <div id="apps-container" class="space-y-4"></div>
+            </section>
+        </section>
+
         <section id="news-grid-area" class="mb-24">
             <div class="flex items-center justify-between mb-12">
                 <h2 id="grid-title" class="text-2xl font-black border-b-4 border-red-700 uppercase italic">Oduuwwan Haaraa</h2>
                 <span class="text-[10px] font-bold text-gray-400">DEEBII TECH &copy; 2026</span>
             </div>
-            <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-                </div>
+            <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12"></div>
         </section>
 
         <section class="max-w-3xl mx-auto bg-gray-50 p-10 border-2 border-dashed border-gray-200 mb-20">
@@ -424,102 +319,91 @@ myStoreDb.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot)
         </div>
     </div>
 
-   <div id="article-modal" class="fixed inset-0 bg-white z-[6000] hidden overflow-y-auto">
-    <div class="w-full bbc-red p-4 sticky top-0 flex justify-between items-center text-white shadow-2xl z-[7000]">
-        <button onclick="closeArticle()" class="font-black flex items-center gap-2 bg-white/10 px-4 py-2 rounded uppercase text-xs hover:bg-white/20 transition">
-            <i class="fas fa-arrow-left"></i> Deebi'i
-        </button>
-        
-        <button onclick="copyLink()" class="bg-white text-red-700 px-5 py-2 rounded-full text-[10px] font-black uppercase shadow-lg hover:scale-105 transition flex items-center gap-2">
-            <i class="fas fa-copy"></i> Link Kooppii Godhi
-        </button>
+    <div id="article-modal" class="fixed inset-0 bg-white z-[6000] hidden overflow-y-auto">
+        <div class="w-full bbc-red p-4 sticky top-0 flex justify-between items-center text-white shadow-2xl z-[7000]">
+            <button onclick="closeArticle()" class="font-black flex items-center gap-2 bg-white/10 px-4 py-2 rounded uppercase text-xs hover:bg-white/20 transition">
+                <i class="fas fa-arrow-left"></i> Deebi'i
+            </button>
+            
+            <button onclick="copyLink()" class="bg-white text-red-700 px-5 py-2 rounded-full text-[10px] font-black uppercase shadow-lg hover:scale-105 transition flex items-center gap-2">
+                <i class="fas fa-copy"></i> Link Kooppii Godhi
+            </button>
 
-        <div class="hidden md:flex items-center gap-2 italic">
-            <span class="font-black uppercase tracking-tighter text-sm">Deebii Media</span>
+            <div class="hidden md:flex items-center gap-2 italic">
+                <span class="font-black uppercase tracking-tighter text-sm">Deebii Media</span>
+            </div>
         </div>
-    </div>
 
-    <article class="max-w-4xl mx-auto px-4 py-10">
-        <header class="mb-8">
-            <h1 id="art-title" class="text-3xl md:text-5xl font-black mb-6 leading-tight italic text-gray-900"></h1>
-            <div class="h-1 w-20 bbc-red mb-6"></div>
-        </header>
+        <article class="max-w-4xl mx-auto px-4 py-10">
+            <header class="mb-8">
+                <h1 id="art-title" class="text-3xl md:text-5xl font-black mb-6 leading-tight italic text-gray-900"></h1>
+                <div class="h-1 w-20 bbc-red mb-6"></div>
+            </header>
 
-        <img id="art-img" class="w-full h-auto mb-10 rounded-lg shadow-2xl object-cover">
-
-        <div id="art-content" class="text-lg md:text-xl leading-relaxed text-gray-800 font-serif text-justify whitespace-pre-wrap px-2">
+            <div class="mb-10 relative">
+                <img id="art-img" src="" class="w-full h-auto rounded-lg shadow-2xl object-cover">
+                <div class="absolute top-4 left-4 bg-red-700 text-white px-4 py-1 font-black text-[10px] uppercase italic">Official Post</div>
             </div>
 
-        <div class="mt-20 pt-10 border-t border-gray-100 flex justify-between items-center">
-            <p class="text-xs text-gray-400 uppercase font-bold">© 2026 Deebii Tech & Media</p>
-            <button id="delete-btn" onclick="deleteCurrentArticle()" class="admin-only text-red-600 text-[10px] font-bold border border-red-100 px-4 py-2 rounded hover:bg-red-50 uppercase">
-    Haqi (Delete)
-</button>
-        </div>
-    </article>
-</div>
-        <div class="main-wrapper py-16">
-            <div class="max-w-4xl mx-auto">
-                <h1 id="art-title" class="text-3xl md:text-6xl font-black text-gray-900 mb-10 italic leading-[1.1] text-justify"></h1>
-                <div class="mb-12 relative">
-                    <img id="art-img" src="" class="w-full h-auto shadow-2xl rounded-sm">
-                    <div class="absolute top-4 left-4 bg-red-700 text-white px-4 py-1 font-black text-[10px] uppercase italic">Official Post</div>
-                </div>
-                <div id="art-content" class="text-xl md:text-2xl leading-[1.8] whitespace-pre-wrap text-gray-800 font-serif text-justify mb-20"></div>
-                
-                <div id="admin-only-delete" class="hidden border-t pt-10">
+            <div id="art-content" class="text-lg md:text-xl leading-relaxed text-gray-800 font-serif text-justify whitespace-pre-wrap px-2 mb-16"></div>
+
+            <div class="mt-12 pt-10 border-t border-gray-100 flex justify-between items-center">
+                <p class="text-xs text-gray-400 uppercase font-bold">© 2026 Deebii Tech & Media</p>
+                <button id="delete-btn" onclick="deleteCurrentArticle()" class="admin-only text-red-600 text-[10px] font-bold border border-red-100 px-4 py-2 rounded hover:bg-red-50 uppercase">
+                    Haqi (Delete)
+                </button>
+                <div id="admin-only-delete" class="hidden">
                     <button onclick="deleteCurrentArticle()" class="text-red-600 font-black text-[11px] uppercase border-2 border-red-100 px-6 py-2 hover:bg-red-50 transition">Haqi (Delete Article)</button>
                 </div>
             </div>
-        </div>
+        </article>
     </div>
 
     <script>
-        // 1. Firebase Configuration (Bakka kana guutummaatti kanaan bakka buusi)
-const firebaseConfig = {
-    apiKey: "AIzaSyA4PdrEH0NAuIWyvl0mP2M3g_L7qNPu8I4",
-    authDomain: "deebii-tech-haaraa.firebaseapp.com",
-    projectId: "deebii-tech-haaraa",
-    appId: "1:521271871630:web:ad10b4227ec94953d161df"
-};
+        const firebaseConfig = {
+            apiKey: "AIzaSyA4PdrEH0NAuIWyvl0mP2M3g_L7qNPu8I4",
+            authDomain: "deebii-tech-haaraa.firebaseapp.com",
+            projectId: "deebii-tech-haaraa",
+            appId: "1:521271871630:web:ad10b4227ec94953d161df"
+        };
 
-// Firebase akka lammata hin saaqamneef (Check if already initialized)
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-}
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
 
-const db = firebase.firestore();
-const auth = firebase.auth();
-const provider = new firebase.auth.GoogleAuthProvider();
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const ADMIN_EMAIL = "kajelahambisa94@gmail.com";
 
-// Kanuma jala deebi'ii itti fufi...
-let currentOpenId = null;
-let isSignUpMode = true;
-let allPosts = []; 
+        let currentOpenId = null;
+        let isSignUpMode = true;
+        let allPosts = [];
 
-// 2. Koodii kitaabilee dubbisu (Asuma jala galchi)
-db.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
-    const container = document.getElementById('book-container');
-    if (!container) return;
-    container.innerHTML = ""; 
-    
-    snapshot.forEach((doc) => {
-        const book = doc.data();
-        container.innerHTML += `
-            <div class="bg-white/5 border border-white/10 p-6 rounded-sm">
-                <img src="${book.imgUrl}" class="w-full h-72 object-cover mb-4">
-                <h3 class="text-xl font-black uppercase mb-2">${book.title}</h3>
-                <div class="flex items-center justify-between mt-4">
-                    <span class="text-2xl font-black text-red-600">${book.price} ETB</span>
-                    <button onclick="handlePayment('${doc.id}', '${book.price}', '${book.title}', '${book.pdfUrl}')" 
-                            class="bg-white text-black px-6 py-2 text-[10px] font-black uppercase hover:bg-red-700 hover:text-white transition">
-                        Bitadhu
-                    </button>
-                </div>
-            </div>
-        `;
-    });
-});
+        // 1. Kitaabilee Firestore irraa fiduu
+        db.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+            const container = document.getElementById('book-container');
+            if (!container) return;
+            container.innerHTML = "";
+            
+            snapshot.forEach((doc) => {
+                const book = doc.data();
+                container.innerHTML += `
+                    <div id="${doc.id}" class="bg-white/5 border border-white/10 p-6 rounded-sm transition-all duration-500">
+                        <img src="${book.imgUrl}" class="w-full h-72 object-cover mb-4 rounded">
+                        <h3 class="text-xl font-black uppercase mb-2 text-white">${book.title}</h3>
+                        <p class="text-gray-400 text-sm mb-4">${book.desc || ''}</p>
+                        <div class="flex items-center justify-between mt-4">
+                            <span class="text-2xl font-black text-red-600">${book.price} ETB</span>
+                            <button onclick="handlePayment('${doc.id}', '${book.price}', '${book.title}', '${book.pdfUrl}')" 
+                                    class="bg-white text-black px-6 py-2 text-[10px] font-black uppercase hover:bg-red-700 hover:text-white transition">
+                                Bitadhu
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        });
 
         // 2. Auth Functions
         function toggleMenu() { document.getElementById('mobile-menu').classList.toggle('active'); }
@@ -569,7 +453,7 @@ db.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
                     name: res.user.displayName, 
                     photo: res.user.photoURL,
                     lastLogin: new Date()
-                }, {merge:true});
+                }, { merge: true });
                 closeAuth();
             } catch (err) { alert(err.message); }
         }
@@ -579,7 +463,9 @@ db.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
             if (user) {
                 const name = user.displayName ? user.displayName.split(' ')[0] : user.email.split('@')[0];
                 headerBtns.innerHTML = `<button onclick="auth.signOut()" class="px-4 py-1.5 bg-black/30 text-white rounded-sm text-[10px] font-black uppercase border border-white/20">Logout (${name})</button>`;
-                if(user.email === "kajela@admin.com") document.getElementById('admin-only-delete').classList.remove('hidden');
+                if (user.email === ADMIN_EMAIL) {
+                    document.getElementById('admin-only-delete').classList.remove('hidden');
+                }
             } else {
                 headerBtns.innerHTML = `
                     <button onclick="openAuth(false)" class="px-4 py-1.5 bg-white text-red-800 rounded-sm text-[11px] font-black uppercase shadow-sm">Sign In</button>
@@ -588,22 +474,23 @@ db.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
             }
         });
 
-        // 3. Admin & Content Management
+        // 3. Admin & Content Management (Firebase Auth qofaan eegama)
         function showAdmin() {
-    let pw = prompt("Password Admin Galchi:");
-    if(pw === "Deebii@Admin#2026") {
-        // Password sirrii yoo ta'e 'Admin Mode' ni banama
-        document.getElementById('admin-modal').style.display = 'flex';
-        
-        // Bultoonii Delete hunda akka mullatu godha
-        const adminElements = document.querySelectorAll('.admin-only');
-        adminElements.forEach(el => el.style.display = 'block');
-        
-        alert("Admin Mode Banameera! Amma maxxansa haquu dandeessa.");
-    } else {
-        alert("Password Dogoggora!");
-    }
-}
+            const user = auth.currentUser;
+            if (!user) {
+                alert("Mee dura Sign In godhi!");
+                openAuth(false);
+                return;
+            }
+            if (user.email === ADMIN_EMAIL) {
+                document.getElementById('admin-modal').style.display = 'flex';
+                document.querySelectorAll('.admin-only').forEach(el => {
+                    el.style.display = 'block';
+                });
+            } else {
+                alert("Hayyama Admin hin qabdu!");
+            }
+        }
         
         function closeAdmin() { document.getElementById('admin-modal').style.display = 'none'; }
         
@@ -638,7 +525,7 @@ db.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
                 });
                 alert("Milkaa'inaan Maxxanfameera!");
                 location.reload();
-            } catch(err) { alert(err.message); btn.innerText = "PUBLISH"; btn.disabled = false; }
+            } catch (err) { alert(err.message); btn.innerText = "PUBLISH"; btn.disabled = false; }
         };
 
         // 4. Data Loading & Filtering
@@ -647,107 +534,95 @@ db.collection("books").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
             document.getElementById('services-section').style.display = 'block';
             document.getElementById('grid-title').innerText = "Oduuwwan Haaraa";
             
-            const snap = await db.collection('posts').orderBy('timestamp','desc').get();
+            const snap = await db.collection('posts').orderBy('timestamp', 'desc').get();
             allPosts = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             renderPosts(allPosts);
         }
 
         function renderPosts(posts) {
-    const grid = document.getElementById('news-grid');
-    const side = document.getElementById('side-news');
-    const serv = document.getElementById('services-grid');
-    
-    // Qulqulleessi
-    if(grid) grid.innerHTML = ""; 
-    if(side) side.innerHTML = ""; 
-    if(serv) serv.innerHTML = "";
-    
-    let newsCount = 0;
+            const grid = document.getElementById('news-grid');
+            const side = document.getElementById('side-news');
+            const serv = document.getElementById('services-grid');
+            
+            if (grid) grid.innerHTML = "";
+            if (side) side.innerHTML = "";
+            if (serv) serv.innerHTML = "";
+            
+            let newsCount = 0;
 
-    posts.forEach((p, index) => {
-        // TAJAAJILA ADDA BAASUU
-        if(p.type === "Tajaajila") {
-            if(serv) {
-                serv.innerHTML += `
-                <div onclick="openArt('${p.id}')" class="group bg-white p-8 border-b-4 border-gray-100 hover:border-red-700 shadow-sm cursor-pointer transition-all duration-300 hover:-translate-y-2">
-                    <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-6 group-hover:bg-red-700 transition">
-                        <img src="${p.image}" class="w-8 h-8 object-contain group-hover:invert transition">
-                    </div>
-                    <h4 class="font-black text-lg mb-3 uppercase italic tracking-tighter">${p.title}</h4>
-                    <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed font-bold italic">${p.content}</p>
-                </div>`;
-            }
-        } 
-        // ODUU ADDA BAASUU
-        else {
-            if(newsCount === 0) {
-                document.getElementById('hero-img').src = p.image;
-                document.getElementById('hero-title').innerText = p.title;
-                document.getElementById('hero-cat').innerText = p.category;
-                document.getElementById('hero-desc').innerText = p.content;
-                document.getElementById('hero-area').onclick = () => openArt(p.id);
-            } else if(newsCount < 6) {
-                side.innerHTML += `
-                    <div class="cursor-pointer group flex flex-col" onclick="openArt('${p.id}')">
-                        <span class="text-red-700 text-[8px] font-black uppercase mb-1">${p.category}</span>
-                        <h4 class="text-sm font-black group-hover:text-red-700 transition leading-snug">${p.title}</h4>
-                        <div class="h-px bg-gray-50 mt-4"></div>
-                    </div>`;
-            }
-            if(newsCount > 0) {
-                grid.innerHTML += `
-                    <div class="cursor-pointer group flex flex-col" onclick="openArt('${p.id}')">
-                        <div class="relative overflow-hidden aspect-video mb-4 bg-gray-100">
-                            <img src="${p.image}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
-                            <div class="absolute top-2 left-2 bg-black text-white px-2 py-0.5 text-[8px] font-black uppercase">${p.category}</div>
-                        </div>
-                        <h3 class="font-black text-xl text-gray-900 group-hover:text-red-700 transition leading-tight italic line-clamp-2">${p.title}</h3>
-                        <p class="text-xs text-gray-500 mt-2 line-clamp-2">${p.content}</p>
-                    </div>`;
-            }
-            newsCount++;
+            posts.forEach((p) => {
+                if (p.type === "Tajaajila") {
+                    if (serv) {
+                        serv.innerHTML += `
+                        <div onclick="openArt('${p.id}')" class="group bg-white p-8 border-b-4 border-gray-100 hover:border-red-700 shadow-sm cursor-pointer transition-all duration-300 hover:-translate-y-2">
+                            <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-6 group-hover:bg-red-700 transition">
+                                <img src="${p.image}" class="w-8 h-8 object-contain group-hover:invert transition">
+                            </div>
+                            <h4 class="font-black text-lg mb-3 uppercase italic tracking-tighter">${p.title}</h4>
+                            <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed font-bold italic">${p.content}</p>
+                        </div>`;
+                    }
+                } else {
+                    if (newsCount === 0) {
+                        document.getElementById('hero-img').src = p.image;
+                        document.getElementById('hero-title').innerText = p.title;
+                        document.getElementById('hero-cat').innerText = p.category;
+                        document.getElementById('hero-desc').innerText = p.content;
+                        document.getElementById('hero-area').onclick = () => openArt(p.id);
+                    } else if (newsCount < 6) {
+                        side.innerHTML += `
+                            <div class="cursor-pointer group flex flex-col" onclick="openArt('${p.id}')">
+                                <span class="text-red-700 text-[8px] font-black uppercase mb-1">${p.category}</span>
+                                <h4 class="text-sm font-black group-hover:text-red-700 transition leading-snug">${p.title}</h4>
+                                <div class="h-px bg-gray-50 mt-4"></div>
+                            </div>`;
+                    }
+                    if (newsCount > 0) {
+                        grid.innerHTML += `
+                            <div class="cursor-pointer group flex flex-col" onclick="openArt('${p.id}')">
+                                <div class="relative overflow-hidden aspect-video mb-4 bg-gray-100">
+                                    <img src="${p.image}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                                    <div class="absolute top-2 left-2 bg-black text-white px-2 py-0.5 text-[8px] font-black uppercase">${p.category}</div>
+                                </div>
+                                <h3 class="font-black text-xl text-gray-900 group-hover:text-red-700 transition leading-tight italic line-clamp-2">${p.title}</h3>
+                                <p class="text-xs text-gray-500 mt-2 line-clamp-2">${p.content}</p>
+                            </div>`;
+                    }
+                    newsCount++;
+                }
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('id')) openArt(urlParams.get('id'));
         }
-    });
 
-    // Check if URL has ?id= to open specific post (For social media links)
-    const urlParams = new URLSearchParams(window.location.search);
-    if(urlParams.has('id')) openArt(urlParams.get('id'));
-}
+        function copyLink() {
+            const link = window.location.origin + window.location.pathname + "?id=" + currentOpenId;
+            navigator.clipboard.writeText(link).then(() => {
+                alert("Liinkii maxxansaa kooppii gooteetta! Facebook irratti 'Paste' godhi.");
+            });
+        }
 
-// LIINKII KOOPPII GOCHUU (SHARE)
-function copyLink() {
-    const link = window.location.origin + window.location.pathname + "?id=" + currentOpenId;
-    navigator.clipboard.writeText(link).then(() => {
-        alert("Liinkii maxxansaa kooppii gooteetta! Facebook irratti 'Paste' godhi.");
-    });
-}
         async function filterByMenu(cat) {
-    // 1. Hero section hunda dura dhoksi
-    document.getElementById('hero-section').style.display = 'none';
-    
-    // 2. Logic Tajaajilaa: Yoo tajaajila ta'e section isaa mul'isi, yoo oduu ta'e dhoksi
-    if (cat === "Tajaajila") {
-        document.getElementById('services-section').style.display = 'block';
-        document.getElementById('news-grid-area').style.display = 'none';
-    } else {
-        document.getElementById('services-section').style.display = 'none';
-        document.getElementById('news-grid-area').style.display = 'block';
-    }
+            document.getElementById('hero-section').style.display = 'none';
+            
+            if (cat === "Tajaajila") {
+                document.getElementById('services-section').style.display = 'block';
+                document.getElementById('news-grid-area').style.display = 'none';
+            } else {
+                document.getElementById('services-section').style.display = 'none';
+                document.getElementById('news-grid-area').style.display = 'block';
+            }
 
-    // 3. Mata-duree gridii jijjiiri
-    document.getElementById('grid-title').innerText = cat;
+            document.getElementById('grid-title').innerText = cat;
 
-    // 4. Data adda baasii fidi (Filter)
-    const filtered = (cat === "Tajaajila") 
-        ? allPosts.filter(p => p.type === "Tajaajila") 
-        : allPosts.filter(p => p.category === cat);
+            const filtered = (cat === "Tajaajila") 
+                ? allPosts.filter(p => p.type === "Tajaajila") 
+                : allPosts.filter(p => p.category === cat);
 
-    // 5. Dubbisi (Render)
-    renderPosts(filtered);
-    
-    // 6. Gubbaatti deebi'i
-    window.scrollTo(0, 0);
-}
+            renderPosts(filtered);
+            window.scrollTo(0, 0);
+        }
 
         function searchPosts() {
             const term = document.getElementById('search-input').value.toLowerCase();
@@ -758,19 +633,19 @@ function copyLink() {
         async function openArt(id) {
             currentOpenId = id;
             const post = allPosts.find(p => p.id === id);
-            if(!post) return;
+            if (!post) return;
             document.getElementById('art-title').innerText = post.title;
             document.getElementById('art-img').src = post.image;
             document.getElementById('art-content').innerText = post.content;
             document.getElementById('article-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
-            window.scrollTo(0,0);
+            window.scrollTo(0, 0);
         }
 
-        function closeArticle() { document.getElementById('article-modal').classList.add('hidden'); document.body.style.overflow='auto'; }
+        function closeArticle() { document.getElementById('article-modal').classList.add('hidden'); document.body.style.overflow = 'auto'; }
 
         async function deleteCurrentArticle() {
-            if(confirm("Dhimmi kun akka haqamu ni barbaadduu?") && currentOpenId) {
+            if (confirm("Dhimmi kun akka haqamu ni barbaadduu?") && currentOpenId) {
                 await db.collection('posts').doc(currentOpenId).delete();
                 location.reload();
             }
@@ -790,130 +665,120 @@ function copyLink() {
                 });
                 alert("Yaada keessaniif galatoomaa!");
                 e.target.reset();
-            } catch(err) { alert(err.message); }
+            } catch (err) { alert(err.message); }
             btn.innerText = "ERGAA ERGI";
         };
 
-        window.onload = loadContent;
-        // ... koodii Firebase is ragaa fidu (snapshot) asii olitti jira ...
-
-    async function handlePayment(bookId, price, title, pdfUrl) {
-    const msg = `Kaffaltii Kitaaba "${title}" Raawwachuuf:
+        // 6. Payment & Orders
+        async function handlePayment(bookId, price, title, pdfUrl) {
+            const msg = `Kaffaltii Kitaaba "${title}" Raawwachuuf:
 ------------------------------------------
 Gatii: ${price} ETB
 
 Kaardii ykn Baankii Kanaan Kaffalaa:
-• Telebirr: 0942420578 / 0910166955
-• CBE Account: 1000293554629
+- Telebirr: 0942420578 / 0910166955
+- CBE Account: 1000293554629
 
 Erga kaffaltanii booda 'Transaction ID' (Lakkoofsa kaffaltii) asitti galchaa:`;
 
-    const txId = prompt(msg);
+            const txId = prompt(msg);
 
-    if (txId && txId.trim() !== "") {
-        try {
-            const docRef = await db.collection("orders").add({
-                bookId: bookId,
-                bookTitle: title,
-                price: price,
-                transactionId: txId,
-                status: "pending",
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
+            if (txId && txId.trim() !== "") {
+                try {
+                    const docRef = await db.collection("orders").add({
+                        bookId: bookId,
+                        bookTitle: title,
+                        price: price,
+                        transactionId: txId.trim(),
+                        status: "pending",
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
 
-            const botToken = "8065965842:AAHJxou2IwznMCDyednfnLF3P9R7oxxYA9g"; 
-            const chatId = "6330253986"; 
-            const telegramText = `🚀 **Kaffaltii Kitaabaa Haaraa!**\n\n📖 Kitaaba: ${title}\n💰 Gatii: ${price} ETB\n🔑 TxID: ${txId}\n\nMaaloo Firebase irratti koodii kaffaltii kana mirkaneessi!`;
+                    db.collection("orders").doc(docRef.id).onSnapshot((doc) => {
+                        const data = doc.data();
+                        if (data && data.status === "approved") {
+                            alert("Gammachuu! Kaffaltiin keessan mirkanaa'eera. Kitaabni keessan amma ni banama.");
+                            
+                            const win = window.open(pdfUrl, "_blank");
+                            if (!win || win.closed || typeof win.closed == 'undefined') {
+                                alert("Maaloo, browser keessan irratti 'Pop-up' allow godhaa, ykn linkii kanaan buufadhaa: " + pdfUrl);
+                                window.location.href = pdfUrl; 
+                            }
+                        }
+                    });
 
-            fetch(`https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(telegramText)}&parse_mode=Markdown`);
+                    alert("Galatoomaa! Koodiin kaffaltii keessan (" + txId.trim() + ") galmaa'eera. Erga mirkanaa'ee booda kitaaba keessan buufachuu dandeessu.");
 
-            db.collection("orders").doc(docRef.id).onSnapshot((doc) => {
-                const data = doc.data();
-                if (data && data.status === "approved") {
-                    alert("Gammachuu! Kaffaltiin keessan mirkanaa'eera. Kitaabni keessan amma ni banama.");
-                    
-                    const win = window.open(pdfUrl, "_blank");
-                    if (!win || win.closed || typeof win.closed == 'undefined') {
-                        alert("Maaloo, browser keessan irratti 'Pop-up' allow godhaa, ykn linkii kanaan buufadhaa: " + pdfUrl);
-                        window.location.href = pdfUrl; 
-                    }
+                } catch (error) {
+                    console.error("Error:", error);
+                    alert("Rakkoon uumameera, irra deebiaa yaalaa.");
                 }
-            });
-
-            alert("Galatoomaa! Koodiin kaffaltii keessan (" + txId + ") ergameera. Erga mirkanaa'ee booda kitaaba keessan buufachuu dandeessu.");
-
-        } catch (error) {
-            console.error("Error:", error);
-            alert("Rakkoon uumameera, irra deebiaa yaalaa.");
-        }
-    } else {
-        alert("Maaloo, Transaction ID galchuun dirqama!");
-    }
-}
-
-// --- KUTAA LINKII (DIRECT LINK TO IMAGE/SCROLL) ---
-window.addEventListener('load', () => {
-    setTimeout(() => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const bookToBuy = urlParams.get('buy');
-
-        if (bookToBuy) {
-            // Dura elementii kitaabaa ID sana qabu barbaada
-            const bookElement = document.getElementById(bookToBuy);
-            
-            if (bookElement) {
-                // 1. Gara kitaaba sanaatti nama fida (Scroll)
-                bookElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                
-                // 2. Kitaaba sana bifa addaan (Border diimaa) agarsiisa
-                bookElement.style.border = "4px solid #ef4444";
-                bookElement.style.borderRadius = "12px";
-                bookElement.style.transition = "all 0.5s ease";
-                
-                console.log("Kitaabni linkii irratti dhufe argameera.");
             } else {
-                // Yoo weebsaayitiin fe'amee dhumuu baate irra deebiaa barbaada
-                console.log("Kitaabni ammatti hin fe'amne.");
+                alert("Maaloo, Transaction ID galchuun dirqama!");
             }
         }
-    }, 4000); 
-    // Koodii JavaScript kana <script> keessa galchi
-db.collection("portfolio").onSnapshot((snapshot) => {
-    const portfolioContainer = document.getElementById('portfolio-container');
-    if (!portfolioContainer) return;
-    portfolioContainer.innerHTML = "";
-    snapshot.forEach((doc) => {
-        const item = doc.data();
-        portfolioContainer.innerHTML += `
-            <div class="bg-slate-800 p-6 rounded-lg shadow-lg border-l-4 border-blue-600 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
-                    <h3 class="text-xl font-bold text-white">${item.title}</h3>
-                    <p class="text-gray-400 text-sm">${item.desc || 'Portfolio hojii dizaayinii.'}</p>
-                </div>
-                <a href="${item.projectLink}" target="_blank" class="bg-blue-600 text-white px-6 py-2 rounded font-bold hover:bg-blue-500 transition">PIROOJEKTII ILAALI →</a>
-            </div>`;
-    });
-});
 
-db.collection("apps").onSnapshot((snapshot) => {
-    const appsContainer = document.getElementById('apps-container');
-    if (!appsContainer) return;
-    appsContainer.innerHTML = "";
-    snapshot.forEach((doc) => {
-        const app = doc.data();
-        appsContainer.innerHTML += `
-            <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200 flex justify-between items-center">
-                <div>
-                    <h3 class="font-bold text-slate-900 text-lg">${app.name}</h3>
-                    <p class="text-xs text-gray-500">${app.category || 'App'} | ${app.size || '5MB'}</p>
-                </div>
-                <a href="${app.downloadLink}" target="_blank" class="bg-green-600 text-white px-5 py-2 rounded-md text-sm font-black hover:bg-green-700 transition">DOWNLOAD</a>
-            </div>`;
-    });
-});
-});
+        // 7. Portfolio, Apps & Direct Book Scroll
+        window.addEventListener('load', () => {
+            loadContent();
+
+            setTimeout(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const bookToBuy = urlParams.get('buy');
+
+                if (bookToBuy) {
+                    const bookElement = document.getElementById(bookToBuy);
+                    if (bookElement) {
+                        bookElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        bookElement.style.border = "4px solid #ef4444";
+                        bookElement.style.borderRadius = "12px";
+                        bookElement.style.transition = "all 0.5s ease";
+                    }
+                }
+            }, 4000);
+
+            db.collection("portfolio").onSnapshot((snapshot) => {
+                const portfolioContainer = document.getElementById('portfolio-container');
+                if (!portfolioContainer) return;
+                portfolioContainer.innerHTML = "";
+                snapshot.forEach((doc) => {
+                    const item = doc.data();
+                    const logoPath = item.iconUrl || 'Logo.PNG';
+                    portfolioContainer.innerHTML += `
+                        <div class="bg-slate-800 p-6 rounded-lg shadow-lg border-l-4 border-blue-600 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div class="flex items-center gap-4">
+                                <img src="${logoPath}" alt="Logo" class="w-12 h-12 object-contain rounded-lg bg-slate-700 p-1">
+                                <div>
+                                    <h3 class="text-xl font-bold text-white">${item.title}</h3>
+                                    <p class="text-gray-400 text-sm">${item.desc || 'Portfolio hojii dizaayinii.'}</p>
+                                </div>
+                            </div>
+                            <a href="${item.projectLink}" target="_blank" class="bg-blue-600 text-white px-6 py-2 rounded font-bold hover:bg-blue-500 transition whitespace-nowrap">PIROOJEKTII ILAALI →</a>
+                        </div>`;
+                });
+            });
+
+            db.collection("apps").onSnapshot((snapshot) => {
+                const appsContainer = document.getElementById('apps-container');
+                if (!appsContainer) return;
+                appsContainer.innerHTML = "";
+                snapshot.forEach((doc) => {
+                    const app = doc.data();
+                    const logoPath = app.iconUrl || 'Logo.PNG';
+                    appsContainer.innerHTML += `
+                        <div class="bg-white p-4 rounded-lg shadow-md border border-gray-200 flex justify-between items-center gap-4">
+                            <div class="flex items-center gap-3">
+                                <img src="${logoPath}" alt="App Icon" class="w-10 h-10 object-contain rounded-md bg-gray-100 p-1">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-lg">${app.name}</h3>
+                                    <p class="text-xs text-gray-500">${app.category || 'App'} | ${app.size || '5MB'}</p>
+                                </div>
+                            </div>
+                            <a href="${app.downloadLink}" target="_blank" class="bg-green-600 text-white px-5 py-2 rounded-md text-sm font-black hover:bg-green-700 transition whitespace-nowrap">DOWNLOAD</a>
+                        </div>`;
+                });
+            });
+        });
     </script>
 </body>
 </html>
-
-
